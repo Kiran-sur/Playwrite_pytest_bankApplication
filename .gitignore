@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+config/secure_auth_state.json
+**/auth_state.json
+
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+
+reports/allure-results/
+reports/traces/

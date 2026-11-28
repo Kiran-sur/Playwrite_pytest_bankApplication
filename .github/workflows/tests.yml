@@ -1,0 +1,64 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest test/test_settings.py --env=qa
+      - run: python -m pytest --collect-only --env=qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-allure-results
+          path: reports/allure-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  end-to-end:
+    if: ${{ vars.RUN_E2E_TESTS == 'true' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      STANDARD_USER: ${{ secrets.STANDARD_USER }}
+      STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
+      LOCKED_USER: ${{ secrets.LOCKED_USER }}
+      LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
+      FROZEN_USER: ${{ secrets.FROZEN_USER }}
+      FROZEN_PASSWORD: ${{ secrets.FROZEN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps "${{ matrix.browser }}"
+      - run: python -m pytest -m regression --env=qa --browser "${{ matrix.browser }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.browser }}-artifacts
+          path: |
+            reports/allure-results/
+            reports/traces/
+          if-no-files-found: ignore
+          retention-days: 14
