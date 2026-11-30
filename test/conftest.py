@@ -24,6 +24,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--env",
         action="store",
         default="qa",
+        default="chromium",    
         help="Target environment configured in config/environments.yaml",
     )
 
