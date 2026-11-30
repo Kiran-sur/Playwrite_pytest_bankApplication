@@ -20,8 +20,9 @@ from pages.login_page import LoginPage
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    parser.addoption("--env",      action="store", default="qa",      help="Test environment")
-    parser.addoption("--browser",  action="store", default="chromium",help="Playwright browser")
+       parser.addoption("--env",      action="store", default="qa",      help="Test environment")
+       parser.addoption("--browser",  action="store", default="chromium",help="Browser for UI/E2E")
+       parser.addoption("--headed",   action="store_true", default=False, help="Run browsers in headed mode")
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item: pytest.Item):
