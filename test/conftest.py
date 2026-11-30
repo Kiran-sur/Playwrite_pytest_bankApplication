@@ -20,13 +20,8 @@ from pages.login_page import LoginPage
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    parser.addoption(
-        "--env",
-        action="store",
-        default="qa",
-        default="chromium",    
-        help="Target environment configured in config/environments.yaml",
-    )
+    parser.addoption("--env",      action="store", default="qa",      help="Test environment")
+    parser.addoption("--browser",  action="store", default="chromium",help="Playwright browser")
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item: pytest.Item):
