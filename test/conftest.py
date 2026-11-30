@@ -19,11 +19,41 @@ from playwright.async_api import (
 from pages.login_page import LoginPage
 
 
-def pytest_addoption(parser: pytest.Parser) -> None:
-       parser.addoption("--env",      action="store", default="qa",      help="Test environment")
-       parser.addoption("--browser",  action="store", default="chromium",help="Browser for UI/E2E")
-       parser.addoption("--headed",   action="store_true", default=False, help="Run browsers in headed mode")
+def pytest_addoption(parser):
+    """
+    Register custom CLI options for the test suite.
+    """
+    # -----------------------------------------------------------------
+    # Environment selector
+    # -----------------------------------------------------------------
+    parser.addoption(
+        "--env",
+        action="store",
+        default="qa",
+        help="Test environment (qa, prod, dev …)",
+    )
 
+    # -----------------------------------------------------------------
+    # Browser selector (used by the end‑to‑end matrix)
+    # -----------------------------------------------------------------
+    parser.addoption(
+        "--browser",
+        action="store",
+        default="chromium",
+        help="Playwright browser for UI/E2E tests (chromium, firefox, webkit)",
+    )
+
+    # -----------------------------------------------------------------
+    # Headed mode flag (visible UI)
+    # -----------------------------------------------------------------
+    parser.addoption(
+        "--headed",
+        action="store_true",
+        default=False,
+        help="Run Playwright browsers in headed (visible UI) mode",
+    )
+
+    
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item: pytest.Item):
     outcome = yield
