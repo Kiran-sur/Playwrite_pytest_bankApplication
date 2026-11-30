@@ -23,10 +23,8 @@ class LoginPage(BasePage):
         return self.page.get_by_placeholder("Enter password")
 
     def error_alert_locked_user(self) -> Locator:
-        return self.page.get_by_text(
-            "Your account has been suspended. Please contact support.",
-            exact=True,
-        )
+      return self.page.locator("text=Your account has been suspended")
+
 
     def error_alert_frozen_user(self) -> Locator:
         return self.page.get_by_text (
