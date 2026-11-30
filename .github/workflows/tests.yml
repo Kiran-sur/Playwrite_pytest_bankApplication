@@ -15,9 +15,9 @@ jobs:
       STANDARD_USER:        ${{ secrets.STANDARD_USER }}
       STANDARD_PASSWORD:   ${{ secrets.STANDARD_PASSWORD }}
       LOCKED_USER:         ${{ secrets.LOCKED_USER }}
-      LOCKED_PASSWORD:     ${{ secrets.LOCKED_PASSWORD }}
+      LOCKED_PASSWORD:     ${{ secrets.STANDARD_PASSWORD  }}
       FROZEN_USER:         ${{ secrets.FROZEN_USER }}
-      FROZEN_PASSWORD:    ${{ secrets.FROZEN_PASSWORD }}
+      FROZEN_PASSWORD:    ${{ secrets.STANDARD_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,9 +47,9 @@ jobs:
       STANDARD_USER: ${{ secrets.STANDARD_USER }}
       STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
       LOCKED_USER: ${{ secrets.LOCKED_USER }}
-      LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
+      LOCKED_PASSWORD: ${{ secrets.STANDARD_PASSWORD  }}
       FROZEN_USER: ${{ secrets.FROZEN_USER }}
-      FROZEN_PASSWORD: ${{ secrets.FROZEN_PASSWORD }}
+      FROZEN_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
