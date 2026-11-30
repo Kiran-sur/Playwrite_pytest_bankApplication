@@ -19,27 +19,41 @@ from playwright.async_api import (
 from pages.login_page import LoginPage
 
 
-def pytest_addoption(parser: pytest.Parser) -> None:
+def pytest_addoption(parser):
+    """
+    Register custom CLI options for the test suite.
+    """
+    # -----------------------------------------------------------------
+    # Environment selector
+    # -----------------------------------------------------------------
     parser.addoption(
         "--env",
         action="store",
         default="qa",
-        help="Target environment configured in config/environments.yaml",
+        help="Test environment (qa, prod, dev …)",
     )
+
+    # -----------------------------------------------------------------
+    # Browser selector (used by the end‑to‑end matrix)
+    # -----------------------------------------------------------------
     parser.addoption(
         "--browser",
         action="store",
-        choices=("chromium", "firefox", "webkit"),
         default="chromium",
-        help="Playwright browser engine",
+        help="Playwright browser for UI/E2E tests (chromium, firefox, webkit)",
     )
+
+    # -----------------------------------------------------------------
+    # Headed mode flag (visible UI)
+    # -----------------------------------------------------------------
     parser.addoption(
         "--headed",
         action="store_true",
-        help="Run the browser with a visible window",
+        default=False,
+        help="Run Playwright browsers in headed (visible UI) mode",
     )
 
-
+    
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item: pytest.Item):
     outcome = yield
@@ -61,7 +75,9 @@ def base_url(app_settings) -> str:
 @pytest_asyncio.fixture
 async def browser(request: pytest.FixtureRequest) -> AsyncIterator[Browser]:
     async with async_playwright() as playwright:
-        browser_type = getattr(playwright, request.config.getoption("--browser"))
+        browser_opt = request.config.getoption("--browser")
+        browser_name = browser_opt[0] if isinstance(browser_opt, list) and browser_opt else (browser_opt or "chromium")
+        browser_type = getattr(playwright, browser_name)
         browser_instance = await browser_type.launch(
             headless=not request.config.getoption("--headed")
         )

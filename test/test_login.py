@@ -12,7 +12,7 @@ from pages.login_page import LoginPage
     [
         ("standard", ""),
         ("locked", "Your account has been suspended. Please contact support."),
-        ("frozen", "Actions disabled — your account is frozen. Contact support to unfreeze."),
+        ("frozen", "Your account has been frozen. Please contact support."),
     ],
 )
 async def test_login(
@@ -38,9 +38,9 @@ async def test_login(
         if user_type == "standard":
             await expect(page).to_have_url(app_settings.dashboard_url)
         elif user_type == "frozen":
-            await expect(page).to_have_url(app_settings.dashboard_url)
-            await expect(login_page.error_alert_frozen_user()).to_have_text(expected_error)
+            await expect(page).to_have_url(app_settings.dashboard_url)   # expects navigation to dashboard
+            await expect(login_page.error_alert_frozen_account()).to_have_text(expected_error)
            # assert alert_text.strip() == expected_error, f"Expected '{expected_error}', but got '{alert_text}'"
         elif user_type == "locked":
-            error_message = await login_page.error_alert_locked_user()
-            assert error_message.strip() == expected_error, f"Expected '{expected_error}', but got '{error_message}'"
+            locked_alert = await login_page.error_alert_locked_user()   # get the Locator (no await needed, just call)
+            await expect(locked_alert).to_have_text(expected_error)
